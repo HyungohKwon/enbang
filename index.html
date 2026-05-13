@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>엔빵 - 식사비 정산 프로그램</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "맑은 고딕", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #F0F4F8;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      color: #1a1a2e;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1565C0;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #757575;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1565C0;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #E3F2FD;
+    }
+
+    /* 참석자 */
+    .member-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .member-input-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #CFD8DC;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .member-input-row input:focus { border-color: #1565C0; }
+
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #BBDEFB;
+      border-radius: 20px;
+      padding: 4px 10px 4px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #C62828;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .tag button:hover { color: #B71C1C; }
+    .placeholder-text { color: #BDBDBD; font-size: 0.88rem; align-self: center; }
+
+    /* 버튼 공통 */
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover { opacity: .88; }
+    .btn:active { transform: scale(.97); }
+    .btn-green  { background: #388E3C; color: #fff; }
+    .btn-red    { background: #D32F2F; color: #fff; }
+    .btn-blue   { background: #1976D2; color: #fff; }
+    .btn-orange { background: #E64A19; color: #fff; font-size: 1.1rem; padding: 14px 40px; border-radius: 12px; }
+
+    .btn-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    /* 차수 카드 */
+    .round-card {
+      background: #F9FAFB;
+      border: 1px solid #E0E7EF;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .round-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .round-label {
+      font-weight: 700;
+      color: #1565C0;
+      font-size: 0.95rem;
+      min-width: 40px;
+    }
+    .round-header input, .round-header select {
+      padding: 6px 10px;
+      border: 1px solid #CFD8DC;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .round-header input:focus, .round-header select:focus { border-color: #1565C0; }
+    .amount-wrap { display: flex; align-items: center; gap: 4px; }
+    .amount-wrap span { font-size: 0.9rem; color: #555; }
+    .round-del-btn {
+      margin-left: auto;
+      background: #FFEBEE;
+      color: #C62828;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .round-del-btn:hover { background: #FFCDD2; }
+
+    .participants-label { font-size: 0.88rem; color: #555; margin-bottom: 6px; }
+    .checkbox-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .checkbox-wrap label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #E0E7EF;
+      background: #fff;
+      transition: background .15s;
+    }
+    .checkbox-wrap label:hover { background: #E3F2FD; }
+    .checkbox-wrap input[type=checkbox]:checked + span { color: #1565C0; font-weight: 700; }
+
+    /* 정산 버튼 */
+    .calc-wrap { text-align: center; margin: 8px 0 4px; }
+
+    /* 결과 */
+    #result-section { display: none; }
+    .result-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      max-height: 420px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      border: 1px solid #E0E7EF;
+    }
+    .result-box::-webkit-scrollbar { width: 6px; }
+    .result-box::-webkit-scrollbar-thumb { background: #90CAF9; border-radius: 3px; }
+
+    .res-sep { border: none; border-top: 1px solid #E0E7EF; margin: 10px 0; }
+    .res-section-title {
+      font-weight: 700;
+      color: #1565C0;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+    .res-row { padding: 1px 0; }
+    .res-sub { color: #666; font-size: 0.85rem; padding-left: 12px; }
+    .res-total { font-weight: 700; }
+
+    /* 최종 결론 */
+    .conclusion-box {
+      margin-top: 16px;
+      background: #1565C0;
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .conclusion-box h3 {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .txn-item {
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+    .txn-item:last-child { margin-bottom: 0; }
+    .txn-sender { font-weight: 700; color: #333; }
+    .txn-arrow { color: #E64A19; font-size: 1.1rem; }
+    .txn-receiver { font-weight: 700; color: #1565C0; }
+    .txn-amount { margin-left: auto; font-weight: 700; color: #B71C1C; font-size: 1rem; }
+    .txn-none { color: #E3F2FD; font-size: 0.92rem; }
+    .txn-hint { color: #BBDEFB; font-size: 0.88rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>엔빵 🍽</h1>
+  <p class="subtitle">식사비 정산 프로그램 &nbsp;|&nbsp; 참석자와 차수별 비용을 입력하고 정산하기 버튼을 눌러주세요.</p>
+
+  <!-- 참석자 관리 -->
+  <div class="card">
+    <div class="card-title">참석자 관리</div>
+    <div class="member-input-row">
+      <input type="text" id="memberInput" placeholder="이름 입력 후 Enter 또는 추가 버튼" />
+      <button class="btn btn-green" onclick="addMember()">추가</button>
+      <button class="btn btn-red" onclick="clearMembers()">전체 삭제</button>
+    </div>
+    <div class="tags-wrap" id="tagsWrap">
+      <span class="placeholder-text" id="tagsPlaceholder">참석자를 추가해 주세요</span>
+    </div>
+  </div>
+
+  <!-- 차수별 비용 -->
+  <div class="card">
+    <div class="card-title">차수별 비용</div>
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="addRound()">+ 차수 추가</button>
+    </div>
+    <div id="roundsContainer"></div>
+  </div>
+
+  <!-- 정산 버튼 -->
+  <div class="calc-wrap">
+    <button class="btn btn-orange" onclick="calculate()">정  산  하  기</button>
+  </div>
+
+  <!-- 결과 -->
+  <div id="result-section" class="card" style="margin-top:16px;">
+    <div class="card-title">정산 결과</div>
+    <div class="result-box" id="resultBox"></div>
+    <div class="conclusion-box" id="conclusionBox"></div>
+  </div>
+</div>
+
+<script>
+  let members = [];
+  let roundCount = 0;
+
+  // ── 참석자 ─────────────────────────────────────────────
+  document.getElementById('memberInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addMember();
+  });
+
+  function addMember() {
+    const input = document.getElementById('memberInput');
+    const name = input.value.trim();
+    if (!name) return;
+    if (members.includes(name)) { alert(`'${name}'은(는) 이미 추가되었습니다.`); return; }
+    members.push(name);
+    input.value = '';
+    renderTags();
+    syncRoundCheckboxes();
+  }
+
+  function removeMember(name) {
+    members = members.filter(m => m !== name);
+    renderTags();
+    syncRoundCheckboxes();
+  }
+
+  function clearMembers() {
+    if (!members.length) return;
+    if (!confirm('참석자를 전체 삭제할까요?')) return;
+    members = [];
+    renderTags();
+    syncRoundCheckboxes();
+  }
+
+  function renderTags() {
+    const wrap = document.getElementById('tagsWrap');
+    const placeholder = document.getElementById('tagsPlaceholder');
+    wrap.querySelectorAll('.tag').forEach(t => t.remove());
+    if (!members.length) {
+      placeholder.style.display = '';
+      return;
+    }
+    placeholder.style.display = 'none';
+    members.forEach(name => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = `<span>${name}</span><button onclick="removeMember('${name.replace(/'/g,"\\'")}')">×</button>`;
+      wrap.appendChild(tag);
+    });
+  }
+
+  // ── 차수 ─────────────────────────────────────────────
+  function addRound() {
+    if (!members.length) { alert('먼저 참석자를 추가해 주세요.'); return; }
+    roundCount++;
+    const id = `round_${roundCount}`;
+    const container = document.getElementById('roundsContainer');
+
+    const card = document.createElement('div');
+    card.className = 'round-card';
+    card.id = id;
+    card.dataset.id = id;
+    container.appendChild(card);
+
+    renderRoundCard(card, id);
+    renumberRounds();
+  }
+
+  function renderRoundCard(card, id) {
+    const checkboxesHtml = members.map(m => `
+      <label>
+        <input type="checkbox" name="${id}_p" value="${m}" />
+        <span>${m}</span>
+      </label>`).join('');
+
+    const payerOptions = ['<option value="">없음</option>',
+      ...members.map(m => `<option value="${m}">${m}</option>`)].join('');
+
+    card.innerHTML = `
+      <div class="round-header">
+        <span class="round-label round-num"></span>
+        <div class="amount-wrap">
+          <input type="number" class="round-amount" placeholder="금액" min="0" style="width:130px" />
+          <span>원</span>
+        </div>
+        <select class="round-payer">${payerOptions}</select>
+        <button class="round-del-btn" onclick="removeRound('${id}')">✕ 삭제</button>
+      </div>
+      <div class="participants-label">참석자 선택</div>
+      <div class="checkbox-wrap">${checkboxesHtml}</div>
+    `;
+  }
+
+  function removeRound(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    renumberRounds();
+  }
+
+  function renumberRounds() {
+    document.querySelectorAll('.round-card').forEach((card, i) => {
+      const label = card.querySelector('.round-num');
+      if (label) label.textContent = `${i + 1}차`;
+    });
+  }
+
+  function syncRoundCheckboxes() {
+    document.querySelectorAll('.round-card').forEach(card => {
+      const id = card.dataset.id;
+      const checkedNames = Array.from(card.querySelectorAll(`input[name="${id}_p"]:checked`))
+        .map(cb => cb.value);
+      const payer = card.querySelector('.round-payer')?.value || '';
+      const amount = card.querySelector('.round-amount')?.value || '';
+      renderRoundCard(card, id);
+      card.querySelector('.round-amount').value = amount;
+      const payerSel = card.querySelector('.round-payer');
+      if ([...payerSel.options].some(o => o.value === payer)) payerSel.value = payer;
+      checkedNames.forEach(name => {
+        const cb = card.querySelector(`input[name="${id}_p"][value="${name}"]`);
+        if (cb) cb.checked = true;
+      });
+    });
+  }
+
+  // ── 정산 계산 ─────────────────────────────────────────
+  function calculate() {
+    if (!members.length) { alert('참석자를 입력해 주세요.'); return; }
+    const cards = document.querySelectorAll('.round-card');
+    if (!cards.length) { alert('차수 정보를 입력해 주세요.'); return; }
+
+    const rounds = [];
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      const id = card.dataset.id;
+      const amountVal = parseFloat(card.querySelector('.round-amount').value);
+      if (!amountVal || amountVal <= 0) { alert(`${i+1}차 금액을 올바르게 입력해 주세요.`); return; }
+      const participants = Array.from(card.querySelectorAll(`input[name="${id}_p"]:checked`))
+        .map(cb => cb.value);
+      if (!participants.length) { alert(`${i+1}차 참석자를 1명 이상 선택해 주세요.`); return; }
+      const payer = card.querySelector('.round-payer').value || null;
+      rounds.push({ num: i + 1, amount: amountVal, payer: payer || null, participants });
+    }
+
+    const consumed = Object.fromEntries(members.map(m => [m, 0]));
+    const paid     = Object.fromEntries(members.map(m => [m, 0]));
+
+    rounds.forEach(rd => {
+      const share = rd.amount / rd.participants.length;
+      rd.participants.forEach(p => { consumed[p] += share; });
+      if (rd.payer) paid[rd.payer] += rd.amount;
+    });
+
+    const balance = Object.fromEntries(members.map(m => [m, paid[m] - consumed[m]]));
+    const hasPayer = rounds.some(r => r.payer);
+
+    renderResult(rounds, consumed, paid, balance, hasPayer);
+  }
+
+  function settle(balance) {
+    let creditors = Object.entries(balance).filter(([,v]) => v > 0.5).sort((a,b) => b[1]-a[1]);
+    let debtors   = Object.entries(balance).filter(([,v]) => v < -0.5).map(([m,v]) => [m,-v]).sort((a,b) => b[1]-a[1]);
+    const txns = [];
+    let i = 0, j = 0;
+    while (i < creditors.length && j < debtors.length) {
+      const amt = Math.min(creditors[i][1], debtors[j][1]);
+      txns.push([debtors[j][0], creditors[i][0], Math.round(amt)]);
+      creditors[i][1] -= amt;
+      debtors[j][1]   -= amt;
+      if (creditors[i][1] < 0.5) i++;
+      if (debtors[j][1]   < 0.5) j++;
+    }
+    return txns;
+  }
+
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+  function renderResult(rounds, consumed, paid, balance, hasPayer) {
+    const box = document.getElementById('resultBox');
+    let html = '';
+
+    // 차수별 요약
+    html += `<div class="res-section-title">차수별 요약</div>`;
+    let totalAll = 0;
+    rounds.forEach(rd => {
+      const per = rd.amount / rd.participants.length;
+      const payerStr = rd.payer ? ` &nbsp;<span style="color:#E64A19">(결제: ${rd.payer})</span>` : '';
+      html += `<div class="res-row"><b>${rd.num}차</b>: ${fmt(rd.amount)}원${payerStr}</div>`;
+      html += `<div class="res-sub">참석(${rd.participants.length}명): ${rd.participants.join(', ')}</div>`;
+      html += `<div class="res-sub">1인당: ${fmt(per)}원</div>`;
+      totalAll += rd.amount;
+    });
+    html += `<div class="res-row res-total" style="margin-top:6px">전체 합계: ${fmt(totalAll)}원</div>`;
+
+    html += `<hr class="res-sep" />`;
+
+    // 인원별 분담금
+    html += `<div class="res-section-title">인원별 분담금</div>`;
+    members.forEach(m => {
+      const paidStr = paid[m] > 0 ? ` &nbsp;<span style="color:#1565C0">(결제: ${fmt(paid[m])}원)</span>` : '';
+      html += `<div class="res-row">${m}: <b>${fmt(consumed[m])}원</b>${paidStr}</div>`;
+    });
+
+    box.innerHTML = html;
+
+    // 최종 결론
+    const conc = document.getElementById('conclusionBox');
+    let concHtml = `<h3>최종 정산 결론</h3>`;
+    if (hasPayer) {
+      const txns = settle(balance);
+      if (txns.length) {
+        txns.forEach(([sender, receiver, amt]) => {
+          concHtml += `
+            <div class="txn-item">
+              <span class="txn-sender">${sender}</span>
+              <span class="txn-arrow">→</span>
+              <span class="txn-receiver">${receiver}에게</span>
+              <span class="txn-amount">${fmt(amt)}원</span>
+            </div>`;
+        });
+      } else {
+        concHtml += `<div class="txn-none">모든 인원이 정산 완료 상태입니다.</div>`;
+      }
+    } else {
+      concHtml += `<div class="txn-hint">차수별 결제자를 선택하면<br>누가 누구에게 얼마를 보낼지 자동으로 계산됩니다.</div>`;
+    }
+    conc.innerHTML = concHtml;
+
+    document.getElementById('result-section').style.display = 'block';
+    document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
